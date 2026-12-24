@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Application Studio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-deep: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #162033;
+      --border: #2c3c56;
+      --border-strong: #3b4f70;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #4f46e5;
+      --debug-apk: #2563eb;
+      --debug-apk-hover: #3b82f6;
+      --debug-aab: #0891b2;
+      --debug-aab-hover: #06b6d4;
+      --release-apk: #059669;
+      --release-apk-hover: #10b981;
+      --release-aab: #7c3aed;
+      --release-aab-hover: #8b5cf6;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at top right, #1b2847 0%, var(--bg) 52%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--text);
+    }
+
+    /* Main Content */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .app-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.96) 0%, rgba(22, 32, 51, 0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.18s ease;
+    }
+
+    .app-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--text-muted);
+    }
+
+    .card-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .app-name {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .version-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 10px;
+      padding: 13px 14px;
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+
+    .meta-group {
+      display: grid;
+      gap: 3px;
+    }
+
+    .meta-group + .meta-group {
+      padding-top: 9px;
+      border-top: 1px solid rgba(44, 60, 86, 0.7);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .meta-label.debug { color: #60a5fa; }
+    .meta-label.release { color: #4ade80; }
+
+    .meta-value {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .meta-url {
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .buttons-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .build-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9px;
+      padding: 11px 12px;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .build-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .build-btn:active:not(:disabled) { transform: translateY(0); }
+    .build-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-task {
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.85;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .btn-debug-apk { background: var(--debug-apk); }
+    .btn-debug-apk:hover:not(:disabled) { background: var(--debug-apk-hover); }
+
+    .btn-debug-aab { background: var(--debug-aab); }
+    .btn-debug-aab:hover:not(:disabled) { background: var(--debug-aab-hover); }
+
+    .btn-release-apk { background: var(--release-apk); }
+    .btn-release-apk:hover:not(:disabled) { background: var(--release-apk-hover); }
+
+    .btn-release-aab { background: var(--release-aab); }
+    .btn-release-aab:hover:not(:disabled) { background: var(--release-aab-hover); }
+
+    .error-banner {
+      max-width: 1200px;
+      margin: 0 auto 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 13px;
+      display: none;
+    }
+
+    /* Bottom Build Runner Panel */
+    .runner {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      height: 330px;
+      flex-shrink: 0;
+      transition: height 0.18s ease;
+    }
+
+    .runner.collapsed {
+      height: 44px;
+    }
+
+    .runner-header {
+      height: 44px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: #10192b;
+      flex-shrink: 0;
+    }
+
+    .runner-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-dot.running {
+      background: var(--warning);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .queue-pill {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .runner-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .runner-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .runner-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .runner-btn.close-build {
+      background: var(--danger);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-weight: 600;
+      display: none;
+    }
+
+    .runner-btn.close-build:hover {
+      background: var(--danger-hover);
+      color: #ffffff;
+    }
+
+    .runner-btn.close-build.visible {
+      display: inline-block;
+    }
+
+    .runner-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .runner.collapsed .runner-body {
+      display: none;
+    }
+
+    .jobs-pane {
+      width: 300px;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      background: #0d1526;
+    }
+
+    .jobs-empty {
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .job-item {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12px;
+    }
+
+    .job-item.running {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .job-item.success {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.07);
+    }
+
+    .job-item.failed,
+    .job-item.stopped {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .job-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .job-status-text {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .job-status-text.running { color: var(--warning); }
+    .job-status-text.queued { color: var(--text-muted); }
+    .job-status-text.success { color: var(--success); }
+    .job-status-text.failed,
+    .job-status-text.stopped { color: var(--danger); }
+
+    .job-meta {
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .job-close-btn {
+      margin-top: 7px;
+      width: 100%;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      cursor: pointer;
+    }
+
+    .job-close-btn:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .log-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #070d19;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .log-empty {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .log-line { display: block; }
+    .log-time { color: #475569; margin-right: 8px; user-select: none; }
+    .log-stdout { color: #cbd5e1; }
+    .log-stderr { color: #f87171; }
+    .log-meta { color: #60a5fa; font-weight: 600; }
+    .log-success { color: #4ade80; font-weight: 700; }
+    .log-task { color: #a78bfa; }
+
+    /* Last Download Bar & History Button */
+    .artifact-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(44, 60, 86, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .last-download-link {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .last-download-link:hover {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    .last-download-empty {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(11, 17, 32, 0.45);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .last-dl-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .last-dl-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .last-dl-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .last-dl-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #60a5fa;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .history-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .history-btn:hover {
+      background: #27354d;
+      border-color: #60a5fa;
+    }
+
+    /* History Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 620px;
+      max-height: 82vh;
+      background: #131d31;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #0f172a;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .history-empty {
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 26px 10px;
+    }
+
+    .date-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .date-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(44, 60, 86, 0.7);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .history-item:hover {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .fmt-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .fmt-badge.apk {
+      color: #60a5fa;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .fmt-badge.aab {
+      color: #c4b5fd;
+      background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+    }
+
+    .history-file {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .history-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .history-dl {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #60a5fa;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 820px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .jobs-pane {
+        width: 190px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand-icon">AS</div>
+      <div class="brand-title">Application Studio</div>
+    </header>
+
+    <main class="content">
+      <div class="error-banner" id="errorBanner"></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </main>
+
+    <section class="runner" id="runnerPanel">
+      <div class="runner-header">
+        <div class="runner-status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="runnerLabel">Build Runner Idle</span>
+          <span class="queue-pill" id="queuePill">0 queued</span>
+        </div>
+        <div class="runner-actions">
+          <button type="button" class="runner-btn close-build" id="closeBuildBtn">Close</button>
+          <button type="button" class="runner-btn" id="clearLogsBtn">Clear Logs</button>
+          <button type="button" class="runner-btn" id="toggleLogsBtn">Hide Logs</button>
+        </div>
+      </div>
+
+      <div class="runner-body">
+        <aside class="jobs-pane" id="jobsPane">
+          <div class="jobs-empty">No builds yet.</div>
+        </aside>
+        <div class="log-pane" id="logPane">
+          <span class="log-empty">Click any APK or AAB button to start building. Live Gradle logs will appear here.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title" id="historyModalTitle">History</div>
+        <button type="button" class="modal-close" id="historyCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="historyModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const cardsGrid = document.getElementById('cardsGrid');
+    const errorBanner = document.getElementById('errorBanner');
+    const runnerPanel = document.getElementById('runnerPanel');
+    const statusDot = document.getElementById('statusDot');
+    const runnerLabel = document.getElementById('runnerLabel');
+    const queuePill = document.getElementById('queuePill');
+    const jobsPane = document.getElementById('jobsPane');
+    const logPane = document.getElementById('logPane');
+    const closeBuildBtn = document.getElementById('closeBuildBtn');
+    const clearLogsBtn = document.getElementById('clearLogsBtn');
+    const toggleLogsBtn = document.getElementById('toggleLogsBtn');
+    const historyModal = document.getElementById('historyModal');
+    const historyModalTitle = document.getElementById('historyModalTitle');
+    const historyModalBody = document.getElementById('historyModalBody');
+    const historyCloseBtn = document.getElementById('historyCloseBtn');
+
+    let hasLogs = false;
+    let wasRunning = false;
+
+    function formatSize(bytes) {
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function downloadHref(projectId, relativePath) {
+      return `/api/download/${encodeURIComponent(projectId)}?file=${encodeURIComponent(relativePath)}`;
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        errorBanner.style.display = 'none';
+        errorBanner.textContent = '';
+        return;
+      }
+      errorBanner.textContent = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderProjects(projects) {
+      if (!projects || projects.length === 0) {
+        cardsGrid.innerHTML = '';
+        showError('No projects configured in projects.json.');
+        return;
+      }
+
+      cardsGrid.innerHTML = projects
+        .map((item) => {
+          const iconHtml = item.hasIcon
+            ? `<img src="/api/icon/${encodeURIComponent(item.id)}" alt="${escapeHtml(item.name)}" />`
+            : escapeHtml((item.name || 'A').charAt(0).toUpperCase());
+
+          const debugUrl = item.debug.env?.EXPO_PUBLIC_API_URL || '';
+          const releaseUrl = item.release.env?.EXPO_PUBLIC_API_URL || '';
+
+          return `
+            <article class="app-card">
+              <div class="card-top">
+                <div class="card-identity">
+                  <div class="card-icon">${iconHtml}</div>
+                  <div class="app-name">${escapeHtml(item.name)}</div>
+                </div>
+                <div class="version-pill">Version Code: ${escapeHtml(item.versionCode)}</div>
+              </div>
+
+              <div class="meta-list">
+                <div class="meta-group">
+                  <div class="meta-row">
+                    <span class="meta-label debug">Debug Package</span>
+                    <span class="meta-value">${escapeHtml(item.debug.packageName)}</span>
+                  </div>
+                  ${debugUrl ? `<div class="meta-url">${escapeHtml(debugUrl)}</div>` : ''}
+                </div>
+
+                <div class="meta-group">
+                  <div class="meta-row">
+                    <span class="meta-label release">Release Package</span>
+                    <span class="meta-value">${escapeHtml(item.release.packageName)}</span>
+                  </div>
+                  ${releaseUrl ? `<div class="meta-url">${escapeHtml(releaseUrl)}</div>` : ''}
+                </div>
+              </div>
+
+              <div class="buttons-group">
+                <button type="button" class="build-btn btn-debug-apk"
+                  data-project="${escapeHtml(item.id)}" data-type="debug" data-format="apk">
+                  <span>Debug APK</span>
+                  <span class="btn-task">${escapeHtml(item.debug.apkTask)}</span>
+                </button>
+                <button type="button" class="build-btn btn-debug-aab"
+                  data-project="${escapeHtml(item.id)}" data-type="debug" data-format="aab">
+                  <span>Debug AAB</span>
+                  <span class="btn-task">${escapeHtml(item.debug.aabTask)}</span>
+                </button>
+                <button type="button" class="build-btn btn-release-apk"
+                  data-project="${escapeHtml(item.id)}" data-type="release" data-format="apk">
+                  <span>Release APK</span>
+                  <span class="btn-task">${escapeHtml(item.release.apkTask)}</span>
+                </button>
+                <button type="button" class="build-btn btn-release-aab"
+                  data-project="${escapeHtml(item.id)}" data-type="release" data-format="aab">
+                  <span>Release AAB</span>
+                  <span class="btn-task">${escapeHtml(item.release.aabTask)}</span>
+                </button>
+              </div>
+
+              <div class="artifact-bar">
+                ${
+                  item.lastArtifact
+                    ? `<a class="last-download-link" href="${downloadHref(item.id, item.lastArtifact.relativePath)}" download="${escapeHtml(item.lastArtifact.name)}">
+                        <div class="last-dl-info">
+                          <span class="last-dl-name">${escapeHtml(item.lastArtifact.name)}</span>
+                          <span class="last-dl-meta">Last ${escapeHtml(item.lastArtifact.format.toUpperCase())} · ${formatSize(item.lastArtifact.sizeBytes)} · ${escapeHtml(item.lastArtifact.dateLabel)} · ${escapeHtml(item.lastArtifact.timeLabel)}</span>
+                        </div>
+                        <span class="last-dl-tag">Download</span>
+                      </a>`
+                    : `<div class="last-download-empty">No APK / AAB generated yet</div>`
+                }
+                <button type="button" class="history-btn" data-history-project="${escapeHtml(item.id)}" data-history-name="${escapeHtml(item.name)}">History</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      cardsGrid.querySelectorAll('.build-btn').forEach((btn) => {
+        btn.addEventListener('click', () => triggerBuild(btn));
+      });
+
+      cardsGrid.querySelectorAll('.history-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openHistoryModal(btn.dataset.historyProject, btn.dataset.historyName));
+      });
+    }
+
+    async function loadProjects() {
+      const res = await fetch('/api/projects');
+      if (!res.ok) throw new Error('Failed to load projects');
+      const data = await res.json();
+      renderProjects(data.projects);
+    }
+
+    function closeHistoryModal() {
+      historyModal.classList.remove('open');
+    }
+
+    async function openHistoryModal(projectId, projectName) {
+      historyModalTitle.textContent = `${projectName} · History`;
+      historyModalBody.innerHTML = '<div class="history-empty">Loading...</div>';
+      historyModal.classList.add('open');
+
+      try {
+        const res = await fetch(`/api/artifacts/${encodeURIComponent(projectId)}`);
+        if (!res.ok) throw new Error('Failed to load history');
+        const data = await res.json();
+        const artifacts = data.artifacts || [];
+
+        if (artifacts.length === 0) {
+          historyModalBody.innerHTML = '<div class="history-empty">No APK or AAB generated yet.</div>';
+          return;
+        }
+
+        const groups = new Map();
+        for (const a of artifacts) {
+          if (!groups.has(a.dateKey)) {
+            groups.set(a.dateKey, { label: a.dateLabel, items: [] });
+          }
+          groups.get(a.dateKey).items.push(a);
+        }
+
+        historyModalBody.innerHTML = Array.from(groups.values())
+          .map(
+            (group) => `
+              <div class="date-group">
+                <div class="date-heading">${escapeHtml(group.label)}</div>
+                ${group.items
+                  .map(
+                    (a) => `
+                      <a class="history-item" href="${downloadHref(projectId, a.relativePath)}" download="${escapeHtml(a.name)}">
+                        <div class="history-left">
+                          <span class="fmt-badge ${escapeHtml(a.format)}">${escapeHtml(a.format)}</span>
+                          <div class="history-file">
+                            <span class="history-name">${escapeHtml(a.name)}</span>
+                            <span class="history-meta">${escapeHtml(a.buildType)} · ${escapeHtml(a.timeLabel)} · ${formatSize(a.sizeBytes)}</span>
+                          </div>
+                        </div>
+                        <span class="history-dl">Download</span>
+                      </a>
+                    `
+                  )
+                  .join('')}
+              </div>
+            `
+          )
+          .join('');
+      } catch (err) {
+        historyModalBody.innerHTML = `<div class="history-empty">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function triggerBuild(btn) {
+      showError('');
+      const payload = {
+        projectId: btn.dataset.project,
+        buildType: btn.dataset.type,
+        format: btn.dataset.format,
+      };
+
+      if (runnerPanel.classList.contains('collapsed')) {
+        runnerPanel.classList.remove('collapsed');
+        toggleLogsBtn.textContent = 'Hide Logs';
+      }
+
+      try {
+        const res = await fetch('/api/build', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Failed to queue build.');
+        }
+      } catch (err) {
+        showError(`Connection error: ${err.message}`);
+      }
+    }
+
+    async function stopActiveBuild() {
+      showError('');
+      try {
+        await fetch('/api/build/stop', { method: 'POST' });
+      } catch (err) {
+        showError(`Failed to stop build: ${err.message}`);
+      }
+    }
+
+    function renderStatus(status) {
+      if (status.running && status.activeJob) {
+        statusDot.classList.add('running');
+        runnerLabel.textContent = `Building ${status.activeJob.projectName} · ${status.activeJob.task}...`;
+        closeBuildBtn.classList.add('visible');
+      } else {
+        statusDot.classList.remove('running');
+        runnerLabel.textContent = 'Build Runner Idle';
+        closeBuildBtn.classList.remove('visible');
+      }
+
+      const qCount = (status.queue || []).length;
+      queuePill.textContent = `${qCount} queued`;
+
+      const items = [];
+      if (status.activeJob) items.push(status.activeJob);
+      for (const j of status.queue || []) items.push(j);
+      for (const j of status.history || []) items.push(j);
+
+      if (items.length === 0) {
+        jobsPane.innerHTML = '<div class="jobs-empty">No builds yet.</div>';
+        return;
+      }
+
+      jobsPane.innerHTML = items
+        .map((job) => {
+          const label = `${job.projectName} · ${job.buildType} ${job.format.toUpperCase()}`;
+          const statusLabel =
+            job.status === 'running'
+              ? 'Running'
+              : job.status === 'queued'
+              ? 'Queued'
+              : job.status === 'success'
+              ? 'Success'
+              : job.status === 'stopped'
+              ? 'Closed'
+              : 'Failed';
+          const closeBtnHtml =
+            job.status === 'running'
+              ? `<button type="button" class="job-close-btn" data-stop="1">Close</button>`
+              : '';
+          return `
+            <div class="job-item ${escapeHtml(job.status)}">
+              <div class="job-title">
+                <span>${escapeHtml(label)}</span>
+                <span class="job-status-text ${escapeHtml(job.status)}">${statusLabel}</span>
+              </div>
+              <div class="job-meta">${escapeHtml(job.task)} · vc:${escapeHtml(job.versionCode)}</div>
+              ${closeBtnHtml}
+            </div>
+          `;
+        })
+        .join('');
+
+      jobsPane.querySelectorAll('[data-stop="1"]').forEach((btn) => {
+        btn.addEventListener('click', stopActiveBuild);
+      });
+    }
+
+    function appendLogLine(entry) {
+      if (!hasLogs) {
+        logPane.innerHTML = '';
+        hasLogs = true;
+      }
+      const line = document.createElement('span');
+      let cls = `log-${entry.stream || 'stdout'}`;
+      if (entry.stream === 'stdout' && /^> Task /.test(entry.text)) {
+        cls = 'log-task';
+      } else if (entry.stream === 'stdout' && /BUILD SUCCESSFUL/.test(entry.text)) {
+        cls = 'log-success';
+      } else if (entry.stream === 'stdout' && /BUILD FAILED|FAILURE:/.test(entry.text)) {
+        cls = 'log-stderr';
+      }
+      line.className = `log-line ${cls}`;
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'log-time';
+      timeEl.textContent = `[${entry.timestamp}]`;
+
+      line.appendChild(timeEl);
+      line.appendChild(document.createTextNode(entry.text + '\n'));
+      logPane.appendChild(line);
+      logPane.scrollTop = logPane.scrollHeight;
+    }
+
+    function clearLogView() {
+      hasLogs = false;
+      logPane.innerHTML =
+        '<span class="log-empty">Logs cleared. New build output will appear here.</span>';
+    }
+
+    closeBuildBtn.addEventListener('click', stopActiveBuild);
+
+    historyCloseBtn.addEventListener('click', closeHistoryModal);
+    historyModal.addEventListener('click', (ev) => {
+      if (ev.target === historyModal) closeHistoryModal();
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && historyModal.classList.contains('open')) {
+        closeHistoryModal();
+      }
+    });
+
+    clearLogsBtn.addEventListener('click', async () => {
+      try {
+        await fetch('/api/logs/clear', { method: 'POST' });
+      } catch {
+        clearLogView();
+      }
+    });
+
+    toggleLogsBtn.addEventListener('click', () => {
+      const isCollapsed = runnerPanel.classList.toggle('collapsed');
+      toggleLogsBtn.textContent = isCollapsed ? 'Show Logs' : 'Hide Logs';
+    });
+
+    async function init() {
+      try {
+        await loadProjects();
+      } catch (err) {
+        showError(`Could not load projects: ${err.message}`);
+      }
+
+      const es = new EventSource('/api/logs/stream');
+      es.addEventListener('init', (ev) => {
+        const data = JSON.parse(ev.data);
+        wasRunning = Boolean(data.running);
+        renderStatus(data);
+        logPane.innerHTML = '';
+        hasLogs = false;
+        if (data.logs && data.logs.length > 0) {
+          for (const entry of data.logs) appendLogLine(entry);
+        } else {
+          logPane.innerHTML =
+            '<span class="log-empty">Click any APK or AAB button to start building. Live Gradle logs will appear here.</span>';
+        }
+      });
+
+      es.addEventListener('status', (ev) => {
+        const status = JSON.parse(ev.data);
+        const isRunning = Boolean(status.running);
+        renderStatus(status);
+        if (wasRunning && !isRunning) {
+          loadProjects().catch(() => {});
+        }
+        wasRunning = isRunning;
+      });
+
+      es.addEventListener('log', (ev) => {
+        appendLogLine(JSON.parse(ev.data));
+      });
+
+      es.addEventListener('clear', () => {
+        clearLogView();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
